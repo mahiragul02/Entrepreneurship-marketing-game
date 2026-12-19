@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Startup Market Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/*T*/:root{--bg:#0e1b21;--card:#15262e;--ink:#eee8d8;--mut:#9db0b3;--line:#2b4752;--soft:#1d343e;--pink:#6fe3b4;--yel:#ffbf5a;--blue:#7fc4ff;--grn:#6fe3b4;--red:#ff6f61;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg) radial-gradient(1200px 500px at 85% -10%,#1b3a40 0,transparent 60%);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque','DM Sans',system-ui,sans-serif;margin:0;line-height:1.12}
+button{font:inherit;cursor:pointer}
+.app{max-width:940px;margin:auto;padding:14px 14px 50px}
+.tile{background:var(--card);border:3px solid var(--line);border-radius:16px;box-shadow:5px 5px 0 var(--line);padding:18px}
+.btn{background:var(--yel);color:#14173b;border:3px solid var(--line);border-radius:12px;padding:11px 20px;font-weight:800;box-shadow:3px 3px 0 var(--line)}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}.btn.pk{background:var(--pink)}.btn.gh{background:transparent;color:var(--ink)}
+:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+.mut{color:var(--mut)}.good{color:var(--grn)}.bad{color:var(--red)}
+.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-weight:800}
+.logo{font-family:'Bricolage Grotesque',sans-serif;font-size:15px}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.hud div{background:var(--card);border:3px solid var(--line);border-radius:12px;padding:8px 12px}
+.hud small{display:block;color:var(--mut);font-size:12px}.hud b{font-family:'Bricolage Grotesque',sans-serif;font-size:17px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start}
+.hero h1{font-size:clamp(30px,6vw,54px);font-weight:800}
+.hero h1 span{background:var(--pink);color:#14173b;padding:0 8px;border-radius:8px}
+.co{display:grid;gap:10px;margin:12px 0}
+.co button{text-align:left;background:var(--soft);color:var(--ink);border:3px solid var(--line);border-radius:12px;padding:10px 12px}
+.co button.on{background:var(--yel);color:#14173b;box-shadow:3px 3px 0 var(--line)}
+input{font:inherit;width:100%;padding:11px;border:3px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.rules{margin:12px 0 0;padding-left:20px}.rules li{margin:4px 0}
+.trend{background:var(--blue);color:#0e1b21;border-radius:12px;padding:10px 14px;font-weight:600;margin:10px 0}
+.env{display:flex;gap:12px;align-items:center;border:3px dashed var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+.env i{font-size:32px;font-style:normal}
+.hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0}
+.pc{text-align:left;background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:200px}
+.pc.sh{background:repeating-linear-gradient(135deg,var(--card) 0 10px,var(--soft) 10px 20px)}
+.pc.on{transform:translateY(-8px);box-shadow:5px 7px 0 var(--pink);border-color:var(--pink)}
+.pc b{font-family:'Bricolage Grotesque',sans-serif;font-size:13px}.pc .em{font-size:30px}.pc p{margin:0;font-size:14px;flex:1}
+.pc small{color:var(--mut)}
+.chip{display:inline-block;border:2px solid var(--line);border-radius:99px;padding:1px 10px;font-size:13px;font-weight:600;margin:2px 4px 2px 0}
+.chip.g{background:var(--grn);color:#06231a;border-color:var(--grn)}.chip.r{background:var(--red);color:#2a0c09;border-color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.res{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;border:3px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;animation:in .5s backwards}
+.res:nth-child(2){animation-delay:1s}.res:nth-child(3){animation-delay:2s}
+.stamp{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;border:4px solid;border-radius:10px;padding:4px 10px;transform:rotate(-5deg);display:inline-block}
+.stamp.h{color:var(--grn)}.stamp.m{color:var(--blue)}.stamp.f{color:var(--red)}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.late{animation:in .5s 3s backwards}
+.opt{display:block;width:100%;text-align:left;background:var(--soft);color:var(--ink);border:3px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;font-weight:600}
+.opt:disabled{opacity:.4}
+.quote{border-left:5px solid var(--line);padding:2px 12px;margin:8px 0}.quote.n{border-color:var(--red)}.quote.p{border-color:var(--grn)}
+.big{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(26px,6vw,44px);font-weight:800}
+.bars{display:flex;align-items:flex-end;gap:6px;height:90px;margin:10px 0}.bars i{flex:1;background:var(--blue);border-radius:6px 6px 0 0;min-height:3px}.bars i.n{background:var(--red)}
+.shake{animation:sh .45s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.fx{position:fixed;top:-30px;z-index:9;pointer-events:none;animation:fall 2.8s ease-in forwards}@keyframes fall{to{transform:translateY(110vh) rotate(300deg)}}
+.pitch{padding:10px 14px;background:var(--yel);color:#14173b;border:3px solid var(--line);border-radius:12px;font-weight:600;margin-bottom:12px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hud{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tile{border-width:1px;box-shadow:none}.btn{background:var(--grn);color:#06231a;border:0;border-radius:10px;box-shadow:none}.btn.gh{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+.hud div,.pc,.opt,.co button,input,.res,.env{border-width:1px}.pc.on{border-width:2px;box-shadow:none;transform:translateY(-6px)}.co button.on{box-shadow:none;border-color:var(--yel)}.hud div{border-radius:14px}
+.guide{display:flex;gap:12px;align-items:center;margin:0 0 12px}.bubble{background:var(--soft);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:9px 13px;font-size:14px;flex:1}.bubble b{color:var(--grn);margin-right:6px}
+.mas{width:84px;height:84px;flex:none;animation:bob 2.4s ease-in-out infinite}.bigmas{display:flex;justify-content:center}.bigmas .mas{width:120px;height:120px}.mas.happy,.mas.cool{animation-duration:.8s}.mas.shock,.mas.worry{animation:jit .3s infinite}.mas.dead{animation:none;transform:rotate(90deg)}.mas .eyes{transform-origin:50px 45px;animation:blink 4s infinite}.mas .drip{animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}@keyframes jit{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+[hidden]{display:none!important}#rl{position:fixed;inset:0;background:rgba(5,12,15,.88);overflow:auto;z-index:20;padding:10px}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.rb{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px}.rb.d{border-color:var(--red)}.rb.d h3{color:var(--red)}.rb h3{font-size:17px;margin-bottom:6px}.rb ul,.rb ol{margin:0;padding-left:18px}.rb li{margin:4px 0}
+@media(max-width:700px){.rg{grid-template-columns:1fr}}
+input[type=range]{padding:0;border:0;accent-color:var(--grn);margin:8px 0 2px}
+</style>
+</head>
+<body>
+<div class="app"><div class="top"><span class="logo">▲ Startup Market Simulator</span><span><span id="meta"></span> <button class="btn gh" onclick="rules(1)">Rules</button></span></div><div id="v"></div><div id="rl" hidden></div></div>
+<script>
+const $=q=>document.querySelector(q),fmt=n=>(n<0?'-':'')+'€'+Math.abs(Math.round(n)).toLocaleString('en-US'),cl=(n,a,b)=>Math.max(a,Math.min(b,n)),rnd=a=>a[Math.random()*a.length|0];
+const M=2400,ROUNDS=6,GOAL=18;
+const COS={mug:{n:'SipSmart',e:'🥤',d:'Smart mugs. Premium price, and brand reputation counts double. Know your buyers.',arpu:22,m:.6,cash:8000,burn:1000,c0:60,ret:.74,fit:{search:1.25,trust:1.3,social:.7,buzz:.75}},
+snack:{n:'CrunchBox',e:'🍿',d:'Snack boxes. Thin margins and a young crowd. Learn where they hang out.',arpu:10,m:.5,cash:7000,burn:700,c0:140,ret:.72,fit:{social:1.3,buzz:1.3,search:.7,trust:.8}},
+app:{n:'LearnLoop',e:'📚',d:'Study app. Slow start, loyal users. Who needs it, and where do they look?',arpu:12,m:.75,cash:9000,burn:1200,c0:40,ret:.86,fit:{search:1.3,trust:1.25,social:.8,buzz:.6}}};
+const TAG={social:'Social',search:'Search',trust:'Word of mouth',buzz:'Buzz',learn:'Research'};
+const TRENDS=[{tag:'social',t:'Short videos are exploding'},{tag:'search',t:'Shoppers are comparing prices online'},{tag:'trust',t:'People only buy what friends recommend'},{tag:'buzz',t:'The news cycle is hungry for a story'}];
+const CARDS=[
+{id:'search',n:'Search ads',e:'🔎',c:700,r:110,v:.15,tag:'search',b:0,t:0,d:'Reach people already looking to buy.',q:['Googled it, found you, bought in a minute.','Your ads follow me everywhere.']},
+{id:'inf',n:'Influencer collab',e:'🤳',c:900,r:150,v:.55,tag:'social',b:2,t:0,d:'Big upside. Could also fall flat.',q:['My favourite creator uses this. Ordered!','Obvious ad. Unfollowed.']},
+{id:'meme',n:'Meme campaign',e:'😂',c:400,r:90,v:.7,tag:'buzz',b:1,t:0,d:'Cheap and unpredictable.',q:['Sent your meme to the whole group chat.','Tried too hard. Cringe.']},
+{id:'ref',n:'Referral program',e:'🤝',c:500,r:60,v:.2,tag:'trust',b:3,t:0,d:'Friends bring friends. Pays off next round too.',pend:[[1,60,0,0,'Referred friends signed up.']],q:['My friend got me a discount code.','The referral code didn’t work for me.']},
+{id:'seo',n:'Blog and SEO',e:'✍️',c:350,r:30,v:.2,tag:'search',b:1,t:0,d:'Slow burn. Visitors arrive over the next two rounds.',pend:[[1,60,0,0,'Your articles started ranking.'],[2,70,0,0,'Your articles keep bringing visitors.']],q:['Your guide answered my exact question.','Couldn’t find your blog at all.']},
+{id:'talk',n:'Customer interviews',e:'🎤',c:200,r:0,v:0,tag:'learn',b:2,t:0,d:'Talk to 10 real buyers. Your other play gets +20% and the envelope is revealed.',q:['Nice that you actually asked us.','Interview was a bit long.']},
+{id:'pr',n:'Launch story',e:'📰',c:800,r:100,v:.6,tag:'buzz',b:5,t:0,d:'Pitch your story to the press.',q:['Read about you in the paper. Looks legit.','Never heard of you.']},
+{id:'click',n:'Clickbait ads',e:'🎣',c:250,r:170,v:.3,tag:'social',s:1,b:-6,t:22,d:'Huge reach for almost nothing.',side:'Brand drops and suspicion builds fast.',q:['The ad said free. It wasn’t.','Clicked, wow, so many views.']},
+{id:'fake',n:'Fake 5★ reviews',e:'🌟',c:100,r:100,v:.2,tag:'trust',s:1,b:6,t:35,d:'Your rating looks amazing overnight.',side:'If anyone notices, it gets ugly.',q:['Perfect ratings everywhere, must be good.','All the reviews sound the same…']},
+{id:'spam',n:'Spam email blast',e:'📧',c:150,r:120,v:.3,tag:'search',s:1,b:-4,t:15,ret:-.05,d:'Email everyone you can find.',side:'Unsubscribes and angry replies.',q:['Got your email. Opened it.','Why are you emailing me every day?']},
+{id:'flash',n:'Half-price sale',e:'🏷️',c:300,r:200,v:.2,tag:'social',s:1,b:-3,t:0,flash:1,d:'Everyone loves a bargain.',side:'Profits shrink this round and shoppers expect it again.',q:['Half price? Take my money.','I’ll wait for the next sale.']},
+{id:'over',n:'Overpromise ad',e:'🚀',c:300,r:190,v:.25,tag:'buzz',s:1,b:0,t:10,pend:[[1,0,-900,-8,'Refund wave: customers who felt misled want their money back.']],d:'“Life-changing!” Sounds great.',side:'Customers may expect more than you can deliver.',q:['Life-changing? I need that.','It does not do what the ad said.']}];
+const EV=[
+{e:'📱',t:'A creator posts about you, unprompted',d:'Your inbox is exploding with new followers.',o:[['Jump on it (€300)',{cash:-300,cust:.25,brand:3,gamble:[.35,-600,'The creator got cancelled and dragged you down with them: −€600.']}],['Stay humble',{cust:.08}]]},
+{e:'🥊',t:'A rival launches a price war',d:'They’re undercutting you by 20%.',o:[['Match prices (€500)',{cash:-500}],['Sell on quality (€300)',{cash:-300,brand:4,cust:-.04}],['Ignore it',{cust:-.12}]]},
+{e:'🚚',t:'Your supplier raises prices',d:'Costs jump overnight.',o:[['Absorb it (€700)',{cash:-700}],['Pass it to customers',{cust:-.08,brand:-2}]]},
+{e:'⭐',t:'A bad review goes viral',d:'One angry customer is getting thousands of likes.',o:[['Reply honestly (€200)',{cash:-200,brand:4}],['Bury it under fake praise',{trust:25,brand:-2}],['Say nothing',{brand:-6,cust:-.05}]]},
+{e:'📰',t:'A journalist wants an interview',d:'They’ve been asking around about how you market.',o:[['Say yes and be open',{press:1}],['No comment',{brand:-2}]]},
+{e:'🔓',t:'You discover a data leak',d:'Some customer emails were exposed.',o:[['Full audit and disclosure (€900)',{cash:-900,brand:2}],['Cover it up',{trust:20,gamble:[.5,-3000,'The regulator found the cover-up and fined you €3,000.']}]]},
+{e:'🎁',t:'Gift season rush',d:'Shoppers are buying presents.',o:[['Stock up (€400)',{cash:-400,cust:.2,gamble:[.4,-500,'The rush fizzled and the stock sat unsold: −€500.']}],['Skip it',{}]]},
+{e:'💼',t:'An angel investor wants in',d:'Offers €5,000 now. In return: a bigger team, +€400 burn every round.',fixed:3,o:[['Take the money',{cash:5000,angel:1}],['Stay independent',{brand:2}]]}];
+const COMBOS=[['inf','ref','Fan frenzy',1.5],['search','seo','SEO machine',1.4],['pr','inf','Media storm',1.45],['talk','ref','Insider loyalty',1.5],['meme','click','Dumpster-fire viral',1.7],['fake','pr','House of cards',1.6]];
+const SUS=[[15,'Calm 😌'],[35,'Raised eyebrows 🤨'],[55,'Reporters sniffing 🕵️'],[999,'Powder keg 💣']];
+const LESS={cash:['Ran out of cash','Cash runway is life. Every play has a cost, and growth that burns more than it earns ends early. Keep a reserve of about two rounds of costs.'],brand:['Brand collapse','Trust is slow to build and quick to lose. Cheap tricks borrow against your reputation.'],scandal:['Exposed','Shady marketing builds hidden suspicion. When it breaks, you pay in fines, lost customers and lost trust all at once.'],exodus:['Customer exodus','Acquiring customers is useless if they leave. Referral programs and honest promises keep them.']};
+let TM,G=null,S=null,scr='intro',nm='',pick='mug',best=null;
+try{best=JSON.parse(localStorage.getItem('smsb')||'null');nm=localStorage.getItem('smsn')||''}catch(e){}
+const sus=()=>SUS.find(s=>G.trust<s[0]);
+const cashD=x=>{G.cash+=x;S.net+=x};
+function start(){nm=(($('#nm')?$('#nm').value:nm)||'Founder').trim().slice(0,20)||'Founder';try{localStorage.setItem('smsn',nm)}catch(e){}
+const co=COS[pick];G={co,round:1,cash:co.cash,cust:co.c0,brand:50,trust:0,rival:300,pend:[],known:{},last:[],loan:0,angel:0,hist:[],used:[],mul:1,bust:null,why:null,sc:0,found:{},sh:0};round()}
+function round(){const r=G.round,sh=CARDS.filter(c=>c.s).sort(()=>Math.random()-.5),gd=CARDS.filter(c=>!c.s).sort(()=>Math.random()-.5),ns=1+(Math.random()<.5?1:0);
+let ev=EV.find(e=>e.fixed===r);if(!ev){const p=EV.filter(e=>!e.fixed&&!G.used.includes(e.t));ev=rnd(p.length?p:EV.filter(e=>!e.fixed))}G.used.push(ev.t);
+const tr=rnd(TRENDS);let hd=[...gd.slice(0,5-ns),...sh.slice(0,ns)];if(!hd.some(c=>c.tag===tr.tag&&!c.s)){const m=CARDS.find(c=>c.tag===tr.tag&&!c.s),i=hd.findIndex(c=>!c.s);if(m&&i>=0)hd[i]=m}
+S={trend:tr,hand:hd.sort(()=>Math.random()-.5),picks:[],inv:{},out:[],notes:[],net:0,spent:0,ev,peek:0,evOut:null,sc:null,news:''};scr='plan';draw()}
+const pickedCards=()=>S.picks.map(id=>CARDS.find(c=>c.id===id));
+const mu=k=>S.inv[k.id]||1,cst=k=>Math.round(k.c*mu(k)/10)*10;
+function inv(id,v){S.inv[id]=+v;const t=pickedCards().reduce((a,k)=>a+cst(k),0),k=CARDS.find(c=>c.id===id);$('#iv_'+id).textContent=fmt(cst(k))+' · '+(+v)+'×';$('#tot').textContent=fmt(t);$('#go').disabled=t>G.cash||!S.picks.length}
+function tog(id){const i=S.picks.indexOf(id);if(i>=0)S.picks.splice(i,1);else if(S.picks.length<2)S.picks.push(id);draw()}
+function research(){if(G.cash<300)return;cashD(-300);S.peek=1;draw()}
+function loan(){G.loan=1;cashD(3000);draw()}
+function dd(){const t=S.out.reduce((a,o)=>a+o.n,0),d=Math.round(t*.5),w=Math.random()<.5;G.cust=Math.max(0,G.cust+(w?d:-d));S.dd=w?1:-1;draw();fx(w?['🎲','💰','🔥']:['💥','😬'],10)}
+function launch(){const ks=pickedCards(),cost=ks.reduce((a,k)=>a+cst(k),0);cashD(-cost);S.spent=cost;
+const co=G.co,sat=Math.max(.25,1-(G.cust+G.rival)/M),bf=1+(G.brand-50)/200*(co===COS.mug?2:1),talk=S.picks.includes('talk');
+const ret=cl(co.ret+(G.brand-50)/300+ks.reduce((a,k)=>a+(k.ret||0),0),.45,.95);G.cust=Math.round(G.cust*ret);
+G.pend=G.pend.filter(p=>{if(p.at>G.round)return true;G.cust+=p.cust;if(p.cash)cashD(p.cash);G.brand=cl(G.brand+p.brand,0,100);S.notes.push(p.msg);return false});
+const vd=(n,k)=>{if(!k.r)return'm';const r=(n+(k.pend||[]).reduce((a,p)=>a+p[1],0))*co.arpu*co.m/cst(k);return r>=3?'h':r<1?'f':'m'};S.combo=COMBOS.find(c=>S.picks.includes(c[0])&&S.picks.includes(c[1]));if(S.combo)G.found[S.combo[2]]=1;ks.forEach(k=>{let m=1+(Math.random()*2-1)*k.v;if(S.combo)m*=S.combo[3];if(k.s)G.sh++;if(k.tag===S.trend.tag)m*=1.4;if(G.last.includes(k.id))m*=.7;if(talk&&k.id!=='talk')m*=1.2;const ft=co.fit[k.tag]||1;m*=ft;
+const n=Math.round(k.r*Math.pow(mu(k),.75)*m*bf*sat*G.mul);G.cust+=n;G.brand=cl(G.brand+k.b,0,100);G.trust+=Math.round(k.t*mu(k));G.known[k.id]=1;(k.pend||[]).forEach(p=>G.pend.push({at:G.round+p[0],cust:p[1],cash:p[2],brand:p[3],msg:p[4]}));
+const v=vd(n,k);let why='';if(v==='f')why=ft<.9?'Poor fit: '+co.n+' customers don’t hang out there.':G.last.includes(k.id)?'Audience was tired of seeing it again.':m<.7?'The market just didn’t bite.':'It didn’t earn its price.';else if(v==='h')why=ft>1.15?'Great fit for '+co.n+'.':ft<.9?'Poor fit, but so cheap it still paid off.':k.s?'Cheap and fast. Watch for hidden side effects.':S.trend.tag===k.tag?'It rode the trend.':'Lucky timing.';if(v==='f')G.brand=cl(G.brand-3,0,100);if(m<.6&&k.v>=.5){G.brand=cl(G.brand-5,0,100);G.cust=Math.round(G.cust*.96);why+=' Backlash: brand −5, −4% customers.'}S.out.push({k,n,m,v,why})});
+const sim=k=>{let m=1+(Math.random()*2-1)*k.v;if(k.tag===S.trend.tag)m*=1.4;if(G.last.includes(k.id))m*=.7;m*=co.fit[k.tag]||1;const n=Math.round(k.r*m*bf*sat*G.mul);return{k,n,m,v:vd(n,k)}},val=o=>Math.round((o.n+(o.k.pend||[]).reduce((a,p)=>a+p[1],0))*co.arpu*co.m-cst(o.k));
+S.alt=S.hand.filter(k=>!S.picks.includes(k.id)).map(sim);S.alt.forEach(o=>o.pay=val(o));S.out.forEach(o=>o.pay=val(o));S.mine=S.out.reduce((a,o)=>a+o.pay,0);const all=[...S.out,...S.alt].sort((a,b)=>b.pay-a.pay).slice(0,S.picks.length);S.top=all.reduce((a,o)=>a+o.pay,0);S.topN=all.map(o=>o.k);if(S.mine>=S.top-50)G.best=(G.best||0)+1;
+G.mul=1;G.last=S.picks.slice();if(talk)S.peek=1;scr='reveal';draw();if(S.combo||S.out.some(o=>o.v==='h'))setTimeout(()=>fx(['🔥','💰','✨'],S.combo?22:12),500)}
+function mascot(mood){const eyes={dead:'<path d="M32 40l12 12M44 40L32 52M56 40l12 12M68 40L56 52" stroke="#06231a" stroke-width="4" stroke-linecap="round"/>',cool:'<rect x="26" y="38" width="22" height="14" rx="5" fill="#06231a"/><rect x="52" y="38" width="22" height="14" rx="5" fill="#06231a"/><path d="M48 44h4" stroke="#06231a" stroke-width="3"/>'}[mood]||'<g class="eyes"><ellipse cx="37" cy="45" rx="7" ry="8" fill="#fff"/><ellipse cx="63" cy="45" rx="7" ry="8" fill="#fff"/><circle cx="38" cy="46" r="3.5" fill="#06231a"/><circle cx="64" cy="46" r="3.5" fill="#06231a"/></g>';
+const mm={happy:'M34 64Q50 80 66 64',cool:'M36 64Q50 76 64 64',worry:'M36 71Q50 61 64 71',sad:'M36 73Q50 59 64 73',dead:'M36 70Q50 62 64 70',shock:'<ellipse cx="50" cy="69" rx="7" ry="9" fill="#06231a"/>'},m=mm[mood]||'M38 65Q50 73 62 65',mouth=m[0]==='<'?m:`<path d="${m}" fill="none" stroke="#06231a" stroke-width="4" stroke-linecap="round"/>`;
+const ex=(mood==='worry'||mood==='shock'?'<path d="M28 32l14 5M72 32l-14 5" stroke="#06231a" stroke-width="3.5" stroke-linecap="round"/><path class="drip" d="M82 30q6 9 0 13q-6-4 0-13z" fill="#7fc4ff"/>':'')+(mood==='happy'?'<text x="72" y="26" font-size="16">✨</text>':'');
+return `<svg viewBox="0 0 100 100" class="mas ${mood}" role="img" aria-label="Coin, your advisor"><path d="M50 12V4" stroke="#6fe3b4" stroke-width="3"/><circle cx="50" cy="4" r="4" fill="#ffbf5a"/><circle cx="50" cy="54" r="40" fill="#6fe3b4"/><circle cx="50" cy="54" r="34" fill="none" stroke="#3fb88a" stroke-width="3" stroke-dasharray="3 5"/><circle cx="25" cy="62" r="5" fill="#ff6f61" opacity=".45"/><circle cx="75" cy="62" r="5" fill="#ff6f61" opacity=".45"/>${eyes}${mouth}${ex}</svg>`}
+const guide=(mood,t)=>`<div class="guide">${mascot(mood)}<div class="bubble"><b>Coin</b>${t}</div></div>`;
+function rulesHTML(){return `<h2>Rules</h2><p class="mut">Read the red box twice. Most founders who fail break one of those rules.</p>
+<div class="rg"><div class="rb"><h3>Each round</h3><ol><li><b>Pick 1 or 2 plays</b> from your hand of 5. Check the trend and think about who your customers are and where they look.</li><li><b>Launch.</b> Results are revealed with reasons, plus a parallel-universe view of what the cards you skipped would have earned. You can try Double or nothing.</li><li><b>Open the envelope.</b> A random event hits and you have 15 seconds to respond.</li><li><b>Review</b> profit, customer comments and rival news.</li></ol></div>
+<div class="rb"><h3>Winning</h3><ul><li>Finish round ${ROUNDS} with <b>${GOAL}%+ market share</b>, brand above <b>45</b> and cash above zero.</li><li><b>Unicorn:</b> 25%+ share and more customers than your rival.</li><li>Collect badges and beat your best score.</li></ul></div>
+<div class="rb"><h3>Money</h3><ul><li>Campaigns are paid up front. Running costs hit every round.</li><li>Profit = customers × price × margin, minus costs.</li><li>One <b>emergency loan</b>: +€3,000, then −€500 every round.</li><li>An <b>angel investor</b> may offer €5,000 but adds €400 burn per round.</li></ul></div>
+<div class="rb"><h3>Smart marketing</h3><ul><li><b>Fit:</b> each startup has channels that work and channels that don’t.</li><li><b>Trend:</b> one type of play gets +40%.</li><li><b>Combos:</b> some pairs multiply each other. Find all ${COMBOS.length}.</li><li>Repeating a card works 30% worse. Some effects arrive later.</li></ul></div>
+<div class="rb d" style="grid-column:1/-1"><h3>Four ways to go bankrupt</h3><ul><li><b>Cash:</b> your balance drops below zero.</li><li><b>Brand collapse:</b> reputation reaches zero.</li><li><b>Customer exodus:</b> almost everyone leaves.</li><li><b>Exposed:</b> shady plays build hidden suspicion. When it breaks, you lose brand, customers and cash at once.</li></ul></div></div>
+<div class="pitch">Tip: keep about €2,500 in reserve after launching. Cheap shady plays are tempting, but their costs arrive later.</div>`}
+function toRules(){nm=($('#nm').value||'Founder').trim().slice(0,20)||'Founder';try{localStorage.setItem('smsn',nm)}catch(e){}scr='rules';draw()}
+function rules(o){const r=$('#rl');r.hidden=!o;if(o)r.innerHTML=`<div class="tile" style="max-width:780px;margin:16px auto">${rulesHTML()}<div class="row"><button class="btn" onclick="rules(0)">Back to the game</button></div></div>`}
+function chip(t,c){return `<span class="chip ${c||''}">${t}</span>`}
+function choose(i){clearInterval(TM);const o=S.ev.o[i][1],ch=[];
+if(o.cash){cashD(o.cash);ch.push(chip((o.cash>0?'+':'')+fmt(o.cash),o.cash>0?'g':'r'))}
+if(o.cust){const d=Math.round(G.cust*o.cust);G.cust+=d;ch.push(chip((d>0?'+':'')+d+' customers',d>0?'g':'r'))}
+if(o.brand){G.brand=cl(G.brand+o.brand,0,100);ch.push(chip('Brand '+(o.brand>0?'+':'')+o.brand,o.brand>0?'g':'r'))}
+if(o.trust){G.trust+=o.trust;ch.push(chip('Suspicion rises','r'))}
+if(o.angel){G.angel=1;ch.push(chip('Investor on board'))}
+if(o.press){if(G.trust>30){G.brand=cl(G.brand-10,0,100);G.cust=Math.round(G.cust*.9);ch.push(chip('They dug into your shady tactics. Brand −10, −10% customers','r'))}else{G.brand=cl(G.brand+7,0,100);G.cust=Math.round(G.cust*1.12);ch.push(chip('Glowing article. Brand +7, +12% customers','g'))}}
+if(o.gamble){if(Math.random()<o.gamble[0]){cashD(o.gamble[1]);G.brand=cl(G.brand-8,0,100);ch.push(chip(o.gamble[2],'r'))}else ch.push(chip('You got away with it. This time.','g'))}
+S.evOut={t:S.ev.o[i][0],ch};finish()}
+function finish(){const co=G.co;const burn=co.burn+(G.loan?500:0)+(G.angel?400:0);
+const flash=pickedCards().some(k=>k.flash),rev=G.cust*co.arpu,gross=rev*co.m*(flash?.6:1);cashD(gross-burn);S.rev=rev;S.burn=burn;S.gross=gross;
+if(G.trust>35&&Math.random()<(G.trust-25)/70){S.sc=1;G.brand=cl(G.brand-22,0,100);G.cust=Math.round(G.cust*.75);cashD(-1200);G.trust=15;G.sc=1}else G.trust=Math.max(0,G.trust-6);
+G.rival+=35+Math.random()*30;S.news=rnd(['Rival hired 10 salespeople.','Rival opened a pop-up store.','Rival is handing out free samples.']);if(Math.random()<.3){G.mul=.85;S.news+=' Your reach drops 15% next round.'}
+if(G.cash<0){G.bust='cash'}else if(G.brand<=0){G.bust='brand'}else if(G.cust<15){G.bust='exodus'}
+if(G.bust&&S.sc&&G.bust==='cash')G.bust='scandal';
+G.hist.push({r:G.round,cash:G.cash,net:S.net});scr='sum';draw();if(G.bust)document.querySelector('.tile').classList.add('shake')}
+function next(){if(G.bust||G.round>=ROUNDS)return end();G.round++;round()}
+function fx(l,n){for(let i=0;i<n;i++){const s=document.createElement('span');s.className='fx';s.textContent=l[i%l.length];s.style.left=Math.random()*92+'vw';s.style.animationDelay=Math.random()*.7+'s';s.style.fontSize=18+Math.random()*18+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),3700)}}
+const share=()=>G.cust/M*100;
+function end(){const sh=share(),won=!G.bust&&sh>=GOAL&&G.brand>=45,uni=won&&sh>=25&&G.cust>G.rival;
+G.res=G.bust?'bust':uni?'uni':won?'win':'live';G.score=Math.max(0,Math.round(G.cash/10+G.cust*2+G.brand*8+(won?800:0)+(uni?1000:0)-(G.bust?500:0)));
+if(!best||G.score>best.s){best={n:nm,s:G.score};try{localStorage.setItem('smsb',JSON.stringify(best))}catch(e){}}scr='end';draw();fx(G.bust?['💸','📉','🕯️']:['🎉','🪙','⭐','🏆'],G.bust?12:34)}
+function hud(){const sh=share(),rs=G.rival/M*100;$('#meta').textContent='Round '+G.round+' of '+ROUNDS+' · Goal '+GOAL+'% share · Rival '+rs.toFixed(0)+'%';
+return `<div class="hud"><div><small>Cash</small><b class="${G.cash<G.co.burn*2?'bad':''}">${fmt(G.cash)}</b></div><div><small>Customers</small><b>${G.cust} (${sh.toFixed(1)}%)</b></div><div><small>Brand</small><b>${Math.round(G.brand)}/100</b></div><div><small>Customer suspicion</small><b style="font-size:13px">${sus()[1]}</b></div></div>`}
+function pendTease(){const n=G.pend.length;return n?`<div class="env"><i>⏳</i><div><b>${n} ${n>1?'things are':'thing is'} still in motion.</b><br><span class="mut">Past decisions haven’t finished playing out. You’ll find out soon.</span></div></div>`:''}
+function draw(){const v=$('#v');if(scr==='intro'){$('#meta').textContent=best?'Best: '+best.n+' · '+best.s.toLocaleString('en-US'):'';
+v.innerHTML=`<div class="tile hero"><div><h1>Market it right or <span>go bust</span>.</h1><p class="mut">Run a startup for ${ROUNDS} rounds. Every round you play marketing cards, then a sealed envelope reveals what the market does to you. Honest marketing grows slowly. Shady marketing grows fast, until it doesn’t.</p>
+<ul class="rules"><li><b>Win:</b> finish with ${GOAL}%+ market share and a brand above 45.</li><li><b>Go bankrupt:</b> run out of cash, wreck your brand, lose your customers, or get exposed.</li></ul></div>
+<div>${guide('happy','Hi! I’m Coin, your advisor. Pick a startup and let’s build something.')}<label for="nm"><b>Founder name</b></label><input id="nm" maxlength="20" value="${nm.replace(/"/g,'')}" placeholder="e.g. Maria Jensen"><div class="co">${Object.entries(COS).map(([k,c])=>`<button class="${k===pick?'on':''}" onclick="pick='${k}';draw()"><b>${c.e} ${c.n}</b><br><span style="font-size:14px">${c.d}</span></button>`).join('')}</div><button class="btn pk" style="width:100%" onclick="toRules()">Continue to the rules</button></div></div>`;return}
+if(scr==='rules'){$('#meta').textContent='Founder: '+nm;v.innerHTML=`<div class="tile">${guide('cool','Nice to meet you, '+nm+'. You’ll run '+COS[pick].n+'. Read the red box twice.')}${rulesHTML()}<div class="row"><button class="btn" onclick="start()">Start round 1</button><button class="btn gh" onclick="scr='intro';draw()">Back</button></div></div>`;return}
+if(scr==='end'){endView();return}
+let h=hud();
+if(scr==='plan'){const ks=pickedCards(),cost=ks.reduce((a,k)=>a+cst(k),0);
+h+=`<div class="tile">${guide(G.trust>30||G.cash<G.co.burn*2.5?'worry':'happy',G.round===1?'Pick up to two plays. Cheap doesn’t always mean free.':G.cash<G.co.burn*2.5?'Cash is tight. Keep a reserve before you spend.':G.trust>30?'Something smells off to customers. Maybe clean up your act.':'Mix quick wins with plays that pay off later.')}
+<h2>Round ${G.round}: choose your plays</h2><div class="trend">📈 Trend: ${S.trend.t}. ${TAG[S.trend.tag]} plays get +40%.</div>
+<div class="env"><i>✉️</i><div><b>Sealed envelope</b><br><span class="mut">${S.peek?S.ev.e+' '+S.ev.t:'Something will happen after your campaign launches. Nobody knows what.'}</span></div>${S.peek?'':`<button class="btn gh" style="margin-left:auto" onclick="research()" ${G.cash<300?'disabled':''}>Peek (€300)</button>`}</div>${pendTease()}
+<div class="hand">${S.hand.map(k=>`<button class="pc ${k.s?'sh':''} ${S.picks.includes(k.id)?'on':''}" onclick="tog('${k.id}')" aria-pressed="${S.picks.includes(k.id)}"><span class="em">${k.e}</span><b>${k.n}</b><p>${k.d}</p><small>${TAG[k.tag]} · ${fmt(k.c)}</small><small>Reach ${'●'.repeat(Math.max(1,Math.round(k.r/40)))}${'○'.repeat(5-Math.min(5,Math.max(1,Math.round(k.r/40))))}</small><small>${k.s?(G.known[k.id]?'Side effect: '+k.side:'Side effects: ???'):'Reliable'}</small></button>`).join('')}</div>
+
+<div class="row"><b>${ks.length?'Total: ':'Pick 1 or 2 plays. '}<span id="tot">${fmt(cost)}</span></b><span class="mut">Running costs this round: ${fmt(G.co.burn+(G.loan?500:0)+(G.angel?400:0))}</span></div>
+<div class="row"><button class="btn pk" id="go" onclick="launch()" ${!ks.length||cost>G.cash?'disabled':''}>${cost>G.cash?'Not enough cash':'Launch campaign'}</button>${!G.loan&&G.cash<2500?`<button class="btn gh" onclick="loan()">Emergency loan +€3,000 (−€500 per round)</button>`:''}</div></div>`}
+if(scr==='reveal'){h+=`<div class="tile">${guide(S.out.some(o=>o.v==='h')?'cool':S.out.every(o=>o.v==='f')?'sad':'happy',S.out.some(o=>o.v==='h')?'Now we’re talking! Look at those numbers.':S.out.every(o=>o.v==='f')?'Ouch. Read the reasons under each result.':'Not bad. Let’s see what the envelope holds.')}<h2>The results are in</h2>${S.combo?`<div class="pitch">🧩 COMBO: ${S.combo[2]}! These two plays multiplied each other by ${S.combo[3]}×.</div>`:''}${S.notes.map(n=>`<p class="mut">⏳ ${n}</p>`).join('')}
+${S.out.map(o=>{const q=o.v==='f'||(o.k.s&&Math.random()<.4)?o.k.q[1]:o.k.q[0];return `<div class="res"><span class="stamp ${o.v}">${o.v==='h'?'🔥 HIT':o.v==='f'?'🥶 FLOP':o.k.r?'👍 SOLID':'📝 DONE'}</span><div><b>${o.k.e} ${o.k.n}</b> ${o.k.r?chip((o.n>=0?'+':'')+o.n+' customers',o.n>40?'g':''):chip('Insights gained','g')}<div class="quote ${o.v==='f'?'n':'p'}"><span class="mut">“${q}”</span></div>${o.why?`<div class="mut" style="font-size:14px">${o.why}</div>`:''}</div></div>`}).join('')}
+<div class="late" style="margin-top:14px"><h3 style="font-size:17px">🔮 Parallel universe</h3><p class="mut" style="margin:4px 0 8px">Your plays earned about <b class="${S.mine>=0?'good':'bad'}">${fmt(S.mine)}</b> this round. Here’s what the cards you skipped would have done:</p>${S.alt.map(o=>`<div class="quote ${o.pay>0?'p':'n'}"><b>${o.k.e} ${o.k.n}</b> <span class="mut">${o.k.r?(o.v==='h'?'🔥 would have been a hit':o.v==='f'?'🥶 would have flopped':'👍 would have been solid')+': '+(o.n>=0?'+':'')+o.n+' customers, about ':'would have boosted your other play by 20% and revealed the envelope. Cost '}</span><b class="${o.pay>=0?'good':'bad'}">${o.pay>=0?'+':''}${fmt(o.pay)}</b>${o.k.s?' <span class="mut">(plus hidden side effects)</span>':''}</div>`).join('')}<div class="pitch">${S.mine>=S.top-50?'🔮 Perfect read! You picked the best play'+(S.picks.length>1?'s':'')+' in your hand.':'💭 '+S.topN.map(k=>k.n).join(' + ')+' would have earned '+fmt(S.top)+'. You left '+fmt(S.top-S.mine)+' on the table.'+(S.topN.some(k=>k.s)?' Shady cards look great on paper. The bill comes later.':'')}</div></div>
+<div class="row late">${S.dd?`<span class="chip ${S.dd>0?'g':'r'}">${S.dd>0?'🎲 You doubled down and won big':'🎲 You doubled down and lost'}</span>`:`<button class="btn gh" onclick="dd()">🎲 Double or nothing</button><span class="mut">50%: +50% more new customers. 50%: lose that many.</span>`}<button class="btn pk" onclick="scr='event';draw()">✉️ Open the envelope</button></div></div>`}
+if(scr==='event'){const e=S.ev;h+=`<div class="tile"><div class="pitch" id="tm">⏱ 15s. Decide, or the cheapest option is picked for you.</div>${guide('shock','The envelope is open. Think fast!')}<div class="big">${e.e}</div><h2>${e.t}</h2><p class="mut">${e.d}</p>${e.o.map((o,i)=>{const c=(o[1].cash<0?-o[1].cash:0);return `<button class="opt" onclick="choose(${i})" ${c>G.cash?'disabled':''}>${o[0]}</button>`}).join('')}</div>`}
+if(scr==='sum'){const n=S.net,quotes=S.out.slice(0,2).map(o=>o.v==='f'||o.k.s?o.k.q[1]:o.k.q[0]);
+h+=`<div class="tile">${guide(G.bust?'dead':n>=0?(n>2000?'cool':'happy'):'sad',G.bust?'Oh no. We’re out of runway…':n>=0?(n>2000?'Cha-ching! Look at that profit.':'A profit. Small steps count.'):'Ouch. We lost money. Tighten up.')}<h2>${G.bust?'The numbers are in, and they’re bad':n>=0?'A profitable round':'A costly round'}</h2>
+<p class="big ${n>=0?'good':'bad'}">${n>=0?'+':''}${fmt(n)}</p><p class="mut">Sales ${fmt(S.rev)} at ${Math.round(G.co.m*100)}% margin, minus ${fmt(S.burn)} running costs and ${fmt(S.spent)} on campaigns.</p>
+${S.evOut?`<p><b>Your response:</b> ${S.evOut.t}</p>${S.evOut.ch.join('')}`:''}
+${S.sc?`<div class="pitch" style="background:var(--red);color:#2a0c09">💥 EXPOSED: a reporter uncovered your shady tactics. Brand −22, −25% customers, €1,200 fine.</div>`:''}
+<h3 style="margin-top:16px;font-size:16px">What people are saying</h3>${quotes.map(q=>`<div class="quote ${/[!?]$|bought|Ordered|legit/.test(q)&&!/not|Unfollowed/.test(q)?'p':'n'}"><span class="mut">“${q}”</span></div>`).join('')}
+<p><b>Market news:</b> <span class="mut">${S.news}</span></p>${G.pend.length&&!G.bust?pendTease():''}
+<div class="row"><button class="btn pk" onclick="next()">${G.bust?'See what happened':G.round>=ROUNDS?'See final result':'Start round '+(G.round+1)}</button></div></div>`}
+v.innerHTML=h;clearInterval(TM);if(scr==='event'){let t=15;TM=setInterval(()=>{t--;const el=$('#tm');if(el)el.textContent='⏱ '+t+'s. Decide, or the cheapest option is picked for you.';if(t<=0){clearInterval(TM);const i=S.ev.o.findIndex(o=>!(o[1].cash<0));choose(i<0?0:i)}},1000)}}
+function endView(){const bg=[[!G.bust&&!G.sh,'🧼 Clean hands'],[G.sc,'💥 Caught red-handed'],[Object.keys(G.found).length>=3,'🧩 Combo master'],[G.angel,'💼 Funded'],[G.loan,'🏦 Borrowed time'],[G.hist.some(h=>h.net>2500),'🤑 Monster round'],[!G.bust&&G.cash<1000,'😅 By a thread'],[G.best>=2,'🔮 Fortune teller'],[G.res==='uni','🦄 Unicorn']].filter(b=>b[0]).map(b=>chip(b[1],'g')).join(''),sh=share(),R=G.res,bar=G.hist.map(h=>`<i class="${h.cash<0?'n':''}" style="height:${cl(h.cash/120,3,90)}px" title="Round ${h.r}: ${fmt(h.cash)}"></i>`).join('');
+const L=G.bust?LESS[G.bust]:null,t=R==='uni'?['UNICORN','You dominated the market.']:R==='win'?['MARKET LEADER','You hit the goal with a healthy brand.']:R==='bust'?['BANKRUPT',L[0]+'.']:['SURVIVED','Alive, but under '+GOAL+'% share or with a weak brand.'];
+$('#meta').textContent='';$('#v').innerHTML=`<div class="tile" style="text-align:center"><div class="bigmas">${mascot(G.res==='bust'?'dead':G.res==='live'?'sad':'cool')}</div><span class="stamp ${R==='bust'||R==='live'?'f':'h'} big" style="font-size:24px">${t[0]}</span><h1 style="margin:16px 0 8px;font-size:clamp(24px,5vw,38px)">${nm}, ${R==='bust'?'your startup went under':R==='live'?'you survived':'you built a winner'}.</h1><p class="mut">${t[1]} ${G.bust?L[1]:''}</p>
+<div class="hud"><div><small>Cash</small><b>${fmt(G.cash)}</b></div><div><small>Share</small><b>${sh.toFixed(1)}%</b></div><div><small>Brand</small><b>${Math.round(G.brand)}</b></div><div><small>Score</small><b>${G.score.toLocaleString('en-US')}</b></div></div>
+<p style="margin:0"><b>Badges earned:</b> ${bg||'<span class="mut">none this time</span>'}</p><p class="mut" style="margin:8px 0 0">Cash after each round</p><div class="bars">${bar}</div>
+<p class="mut">${G.sc?'You got exposed once. Shady plays are cheap now and expensive later.':G.trust<15?'You played clean. Slow growth, but nothing to hide.':'Customers were getting suspicious. What would have happened one round later?'}</p>
+<div class="row" style="justify-content:center"><button class="btn pk" onclick="start()">Play again</button><button class="btn gh" onclick="scr='intro';draw()">Change startup</button></div></div>`}
+draw();
+</script>
+</body>
+</html>
